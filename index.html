@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI Carousel Generator</title>
+<style>
+:root{--bg:#06060e;--surface:#0e0e1c;--card:#12121e;--border:#1a1a2e;--accent:#7c6dff;--teal:#00d4aa;--text:#f0f0ff;--muted:#5a5a7a;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+.wrap{max-width:820px;margin:0 auto;padding:1.5rem 1rem 5rem}
+.hdr h1{font-size:24px;font-weight:800;background:linear-gradient(120deg,#fff 0%,#7c6dff 50%,#00d4aa 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+.hdr p{font-size:13px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem;margin-bottom:1rem}
+.lbl{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+.irow{position:relative;margin-bottom:10px}
+.irow input{font-size:14px;padding:11px 44px 11px 14px;border-radius:10px;border:1px solid var(--border);background:#090914;color:var(--text);width:100%;outline:none;font-family:Arial,sans-serif}
+.irow input:focus{border-color:rgba(124,109,255,.5)}
+.irow input::placeholder{color:#2e2e44}
+.eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px;padding:4px}
+.eye:hover{color:var(--text)}
+input[type=text],select{font-size:14px;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:#090914;color:var(--text);width:100%;outline:none;font-family:Arial,sans-serif}
+input[type=text]::placeholder{color:#2e2e44}
+select option{background:#0e0e1c}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.row>*{flex:1;min-width:130px}
+.note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6}
+.note a{color:#00d4aa;text-decoration:none}
+.gbtn{width:100%;padding:15px;border-radius:12px;border:none;cursor:pointer;font-family:Arial,sans-serif;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(135deg,#7c6dff,#b06dff,#00d4aa);transition:opacity .2s;margin-top:6px}
+.gbtn:hover{opacity:.9}
+.gbtn:disabled{opacity:.3;cursor:not-allowed}
+.sbtn{font-size:13px;font-weight:700;padding:11px 18px;border-radius:10px;border:1px solid rgba(124,109,255,.4);background:rgba(124,109,255,.1);color:#7c6dff;cursor:pointer;font-family:Arial,sans-serif;transition:all .2s;white-space:nowrap}
+.sbtn:hover{background:rgba(124,109,255,.2)}
+.sbtn:disabled{opacity:.35;cursor:not-allowed}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.step{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;transition:all .3s}
+.step.active{border-color:rgba(124,109,255,.6);background:rgba(124,109,255,.08)}
+.step.done{border-color:rgba(0,212,170,.5);background:rgba(0,212,170,.06)}
+.step-n{font-size:18px;font-weight:800;color:#222}
+.step.active .step-n{color:#7c6dff}
+.step.done .step-n{color:#00d4aa}
+.step-t{font-size:10px;color:var(--muted);margin-top:3px}
+.sbar{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;padding:8px 0;min-height:32px}
+.spin{width:13px;height:13px;border-radius:50%;border:2px solid #1a1a2e;border-top-color:#7c6dff;animation:sp .65s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ok{color:#00d4aa;font-weight:600}
+.err{color:#ff4d6d;font-weight:600}
+.topics-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}
+.tp{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .2s;display:flex;align-items:flex-start;gap:12px}
+.tp:hover{border-color:rgba(124,109,255,.5);background:rgba(124,109,255,.07);transform:translateX(3px)}
+.tp.sel{border-color:#7c6dff;background:rgba(124,109,255,.12)}
+.tp-num{font-size:13px;font-weight:800;color:#7c6dff;min-width:22px;margin-top:1px}
+.tp-title{font-size:14px;font-weight:700;color:var(--text);line-height:1.4}
+.tp-why{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.tp-tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;margin-top:5px;font-weight:600}
+.tt{background:rgba(255,77,109,.12);color:#ff4d6d;border:1px solid rgba(255,77,109,.2)}
+.te{background:rgba(0,212,170,.1);color:#00d4aa;border:1px solid rgba(0,212,170,.2)}
+.tv{background:rgba(124,109,255,.12);color:#7c6dff;border:1px solid rgba(124,109,255,.2)}
+.crow{display:flex;gap:8px;margin-top:10px}
+.crow input{flex:1}
+.out-section{margin-top:2rem}
+.out-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:10px}
+.out-hdr h2{font-size:16px;font-weight:800}
+.dlall{font-size:13px;font-weight:800;padding:12px 26px;border-radius:10px;border:none;background:linear-gradient(135deg,#7c6dff,#00d4aa);color:#fff;cursor:pointer;font-family:Arial,sans-serif;transition:opacity .2s}
+.dlall:hover{opacity:.88}
+.srow{display:flex;gap:14px;overflow-x:auto;padding-bottom:1rem;scrollbar-width:thin;scrollbar-color:#1a1a2e transparent}
+.srow::-webkit-scrollbar{height:4px}
+.srow::-webkit-scrollbar-thumb{background:#1a1a2e;border-radius:4px}
+.sw{flex-shrink:0;width:220px}
+.slbl{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.sdl{font-size:10px;padding:2px 8px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:Arial,sans-serif}
+.sdl:hover{color:#7c6dff;border-color:#7c6dff}
+.simg{width:220px;height:220px;border-radius:12px;display:block;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.cap-out{background:#090914;border-radius:10px;padding:1rem;font-size:13px;line-height:1.75;color:rgba(255,255,255,.62);white-space:pre-wrap;border:1px solid var(--border);max-height:200px;overflow-y:auto}
+.cpbtn{font-size:12px;padding:7px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;margin-top:8px;font-family:Arial,sans-serif}
+.cpbtn:hover{border-color:rgba(124,109,255,.4);color:#7c6dff}
+.sched{background:rgba(0,212,170,.05);border:1px solid rgba(0,212,170,.15);border-radius:12px;padding:1rem 1.25rem;margin-top:1rem}
+.sched p{font-size:13px;color:rgba(0,212,170,.85);line-height:1.8}
+.sched strong{color:#00d4aa}
+/* Debug log */
+.dbg{background:#0a0005;border:1px solid #3a0020;border-radius:10px;padding:.75rem 1rem;margin-top:8px;font-size:11px;color:#ff6090;font-family:monospace;display:none;max-height:120px;overflow-y:auto;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h1>AI Carousel Generator 🔥</h1>
+    <p>5 daily topics → pick one → 7 fire slides + caption → download all at once → post</p>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Setup</div>
+    <div class="irow">
+      <input type="password" id="aKey" placeholder="Anthropic API key" autocomplete="off"/>
+      <button class="eye" onclick="toggleKey()" id="eyeBtn">👁</button>
+    </div>
+    <div class="g2">
+      <input type="text" id="handle" placeholder="@yourhandle"/>
+      <select id="slideCount">
+        <option value="7" selected>7 slides</option>
+        <option value="10">10 slides</option>
+      </select>
+    </div>
+    <div class="g2">
+      <select id="postTime">
+        <option value="morning">Best time: 7–9 AM</option>
+        <option value="evening">Best time: 7–9 PM</option>
+        <option value="both">Best time: AM + PM</option>
+      </select>
+      <select id="postDays">
+        <option value="tues">Best day: Tuesday</option>
+        <option value="wed">Best day: Wednesday</option>
+        <option value="thur">Best day: Thursday</option>
+        <option value="daily">Every day</option>
+      </select>
+    </div>
+    <div class="note">Get key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> · Stays in browser only · 👁 to view key</div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Today's 5 AI Topics</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="sbtn" id="topicsBtn" onclick="getTopics()">✦ Get Today's 5 Topics</button>
+      <button class="sbtn" style="opacity:.55" onclick="getTopics()">↺ Refresh</button>
+    </div>
+    <div class="sbar" id="tbar"></div>
+    <div class="dbg" id="tdbg"></div>
+    <div class="topics-grid" id="tgrid"></div>
+    <div class="crow">
+      <input type="text" id="custom" placeholder="Or type your own topic..."/>
+      <button class="sbtn" onclick="useCustom()">Use this</button>
+    </div>
+  </div>
+
+  <div class="card" id="selCard" style="display:none">
+    <div class="lbl">Selected Topic</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <div>
+        <div style="font-size:15px;font-weight:700" id="selTitle"></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px" id="selWhy"></div>
+      </div>
+      <button class="sbtn" style="font-size:12px;padding:6px 12px;opacity:.6" onclick="clearSel()">Change</button>
+    </div>
+    <button class="gbtn" id="genBtn" onclick="generate()">✦ Generate Carousel</button>
+    <div class="sbar" id="gbar"></div>
+    <div class="dbg" id="gdbg"></div>
+  </div>
+
+  <div class="steps">
+    <div class="step" id="s1"><div class="step-n">1</div><div class="step-t">Topics</div></div>
+    <div class="step" id="s2"><div class="step-n">2</div><div class="step-t">Writing</div></div>
+    <div class="step" id="s3"><div class="step-n">3</div><div class="step-t">Designing</div></div>
+    <div class="step" id="s4"><div class="step-n">4</div><div class="step-t">Ready</div></div>
+  </div>
+
+  <div class="out-section" id="out" style="display:none">
+    <div class="out-hdr">
+      <h2 id="outTitle">Your Carousel</h2>
+      <button class="dlall" onclick="dlAll()">⬇ Download All Slides</button>
+    </div>
+    <div class="srow" id="srow"></div>
+    <div class="card" id="capCard" style="display:none;margin-top:1rem">
+      <div class="lbl">Caption + Hashtags</div>
+      <div class="cap-out" id="capOut"></div>
+      <button class="cpbtn" onclick="copyC()">Copy caption</button>
+    </div>
+    <div class="sched">
+      <p>
+        <strong>Best time to post:</strong> <strong id="schedTime">7–9 AM</strong> on <strong id="schedDay">Tuesday–Thursday</strong><br>
+        <strong>Next:</strong> Download slides → open <strong>Zoho Social</strong> (free) → upload slides → paste caption → schedule 🚀
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+var selTopic=null, urls=[];
+
+function toggleKey(){
+  var i=document.getElementById('aKey'),b=document.getElementById('eyeBtn');
+  i.type=i.type==='password'?'text':'password';
+  b.textContent=i.type==='password'?'👁':'🙈';
+}
+
+function log(id,msg){
+  var d=document.getElementById(id);
+  d.style.display='block';
+  d.innerHTML+=msg+'<br>';
+  d.scrollTop=d.scrollHeight;
+}
+function clearLog(id){
+  var d=document.getElementById(id);
+  d.style.display='none';d.innerHTML='';
+}
+
+function setSt(msg,spin,id){
+  var b=document.getElementById(id);if(!b)return;
+  var cls=!msg?'':msg.startsWith('Error')||msg.startsWith('Failed')?'err':msg.startsWith('Done')||msg.includes('ready')||msg.includes('🔥')?'ok':'';
+  b.innerHTML=msg?(spin?'<div class="spin"></div>':'')+'<span class="'+cls+'">'+msg+'</span>':'';
+}
+
+function setStep(n){
+  for(var i=1;i<=4;i++){
+    var e=document.getElementById('s'+i);
+    e.className='step'+(i<n?' done':i===n?' active':'');
+  }
+}
+
+function gv(id){return document.getElementById(id).value.trim();}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ─── API CALL ─────────────────────────────────────────────────────────────────
+
+async function claude(key, prompt, maxTokens){
+  log('gdbg', '→ Calling Claude API...');
+  var r = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key':key,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:maxTokens,
+      messages:[{role:'user',content:prompt}]
+    })
+  });
+  log('gdbg','→ Response status: '+r.status);
+  if(!r.ok){
+    var e=await r.json();
+    var msg=e.error&&e.error.message||'HTTP '+r.status;
+    log('gdbg','→ API error: '+msg);
+    throw new Error(msg);
+  }
+  var d=await r.json();
+  var txt=d.content&&d.content[0]&&d.content[0].text;
+  if(!txt) throw new Error('Empty response from Claude');
+  log('gdbg','→ Got response ('+txt.length+' chars)');
+  return txt.trim();
+}
+
+async function claudeTopics(key, prompt, maxTokens){
+  var r = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key':key,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:maxTokens,
+      messages:[{role:'user',content:prompt}]
+    })
+  });
+  if(!r.ok){var e=await r.json();throw new Error(e.error&&e.error.message||'HTTP '+r.status);}
+  var d=await r.json();
+  return d.content[0].text.trim();
+}
+
+function parseJSON(raw){
+  // Strip markdown fences
+  var clean=raw.replace(/^```json\s*/,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+  // Find first { to last }
+  var start=clean.indexOf('{');
+  var end=clean.lastIndexOf('}');
+  if(start===-1||end===-1) throw new Error('No JSON found in response');
+  return JSON.parse(clean.slice(start,end+1));
+}
+
+// ─── TOPICS ───────────────────────────────────────────────────────────────────
+
+async function getTopics(){
+  var key=gv('aKey');
+  if(!key){alert('Enter your Anthropic API key first.');return;}
+  document.getElementById('topicsBtn').disabled=true;
+  setSt('Getting 5 topics...',true,'tbar');
+  clearLog('tdbg');
+  document.getElementById('tgrid').innerHTML='';
+  clearSel();
+
+  var today=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  var prompt='Today is '+today+'. It is 2026. AI agents, GPT-5, Claude 4, and Gemini are mainstream. Give me exactly 5 fresh Instagram carousel topics for an AI tech account in 2026. Keep topics relevant to 2026 AI trends.\n\nRespond with ONLY this JSON, nothing else before or after:\n{"topics":[{"title":"topic title","why":"why it performs well","tag":"trending"},{"title":"topic title","why":"why it performs well","tag":"evergreen"},{"title":"topic title","why":"why it performs well","tag":"evergreen"},{"title":"topic title","why":"why it performs well","tag":"viral"},{"title":"topic title","why":"why it performs well","tag":"evergreen"}]}\n\nTag must be one of: trending, evergreen, viral';
+
+  try{
+    var raw=await claudeTopics(key,prompt,700);
+    var parsed=parseJSON(raw);
+    if(!parsed.topics||!parsed.topics.length) throw new Error('No topics in response');
+    renderTopics(parsed.topics);
+    setSt('',false,'tbar');
+    setStep(1);
+  }catch(e){
+    setSt('Error: '+e.message,false,'tbar');
+  }
+  document.getElementById('topicsBtn').disabled=false;
+}
+
+function renderTopics(topics){
+  var g=document.getElementById('tgrid');g.innerHTML='';
+  topics.forEach(function(t,i){
+    var d=document.createElement('div');d.className='tp';
+    var tc=t.tag==='trending'?'tt':t.tag==='viral'?'tv':'te';
+    var tl=t.tag==='trending'?'🔥 Trending':t.tag==='viral'?'⚡ Viral':'✅ Evergreen';
+    d.innerHTML='<div class="tp-num">'+(i+1)+'</div><div><div class="tp-title">'+esc(t.title)+'</div><div class="tp-why">'+esc(t.why)+'</div><span class="tp-tag '+tc+'">'+tl+'</span></div>';
+    d.onclick=function(){
+      document.querySelectorAll('.tp').forEach(function(p){p.classList.remove('sel');});
+      d.classList.add('sel');pickTopic(t);
+    };
+    g.appendChild(d);
+  });
+}
+
+function pickTopic(t){
+  selTopic=t;
+  document.getElementById('selTitle').textContent=t.title;
+  document.getElementById('selWhy').textContent=t.why;
+  document.getElementById('selCard').style.display='block';
+  setTimeout(function(){document.getElementById('selCard').scrollIntoView({behavior:'smooth',block:'nearest'});},100);
+}
+
+function useCustom(){
+  var v=gv('custom');if(!v){alert('Type a topic first.');return;}
+  document.querySelectorAll('.tp').forEach(function(p){p.classList.remove('sel');});
+  pickTopic({title:v,why:'Custom topic',tag:'evergreen'});
+}
+
+function clearSel(){
+  selTopic=null;
+  document.getElementById('selCard').style.display='none';
+}
+
+// ─── GENERATE ─────────────────────────────────────────────────────────────────
+
+async function generate(){
+  if(!selTopic){alert('Pick a topic first.');return;}
+  var key=gv('aKey');
+  if(!key){alert('Enter your Anthropic API key.');return;}
+
+  var handle=gv('handle')||'@youraiaccount';
+  var n=parseInt(gv('slideCount'))||7;
+  var tc=n-2;
+  var topic=selTopic.title;
+
+  document.getElementById('genBtn').disabled=true;
+  document.getElementById('out').style.display='none';
+  urls=[];
+  clearLog('gdbg');
+
+  setStep(2);setSt('Step 1/3 — Claude is writing your slides...',true,'gbar');
+  log('gdbg','Topic: "'+topic+'" | Slides: '+n);
+
+  // Build tip placeholders
+  var tipEx='';
+  for(var i=0;i<tc;i++){
+    var num=String(i+1).padStart(2,'0');
+    tipEx+='{"type":"tip","num":"'+num+'","title":"tip title","body":"2 sentences about this tip"}';
+    if(i<tc-1) tipEx+=',';
+  }
+
+  // Two separate prompts — one for slides, one for caption
+  // This is more reliable than one giant prompt
+  var slidesPrompt='Create '+n+' Instagram carousel slides about: "'+topic+'"\n\nRespond with ONLY this JSON object, nothing else:\n{"slides":[{"type":"hook","headline":"short line\\nsecond line\\nthird line","sub":"one teaser sentence"},'+tipEx+',{"type":"cta","headline":"Follow for daily\\nAI tips","sub":"New carousel every day"}]}\n\nRules:\n- hook headline: exactly 3 lines, max 4 words each, make it catchy\n- tip titles: short and punchy (max 5 words)\n- tip body: 2 useful sentences specific to "'+topic+'"\n- cta is always the last slide\n- respond with pure JSON only, no text before or after';
+
+  try{
+    log('gdbg','→ Requesting slides JSON...');
+    var rawSlides=await claude(key,slidesPrompt,2000);
+    log('gdbg','→ Parsing slides JSON...');
+    var slidesData=parseJSON(rawSlides);
+    if(!slidesData.slides||!slidesData.slides.length) throw new Error('No slides in response');
+    log('gdbg','→ Got '+slidesData.slides.length+' slides OK');
+
+    setStep(2);setSt('Step 2/3 — Writing caption...',true,'gbar');
+
+    var capPrompt='Write an Instagram carousel caption for a post about: "'+topic+'"\n\nRespond with ONLY a JSON object:\n{"caption":"your caption text here"}\n\nCaption must have: hook line, 3-4 sentences, one question for comments, call to action, then 20 hashtags on a new line. Total 150-200 words. No markdown in the caption text.';
+
+    log('gdbg','→ Requesting caption...');
+    var rawCap=await claude(key,capPrompt,800);
+    log('gdbg','→ Parsing caption...');
+    var capData=parseJSON(rawCap);
+    var caption=capData.caption||'';
+    log('gdbg','→ Caption OK ('+caption.length+' chars)');
+
+    setStep(3);setSt('Step 3/3 — Drawing slides...',true,'gbar');
+    log('gdbg','→ Rendering '+slidesData.slides.length+' slides on canvas...');
+
+    await new Promise(function(res){setTimeout(res,30);});
+
+    var row=document.getElementById('srow');row.innerHTML='';
+
+    slidesData.slides.forEach(function(slide,i){
+      var cv=document.createElement('canvas');
+      renderSlide(cv,slide,i,slidesData.slides.length,handle);
+      var url=cv.toDataURL('image/png',1.0);
+      urls.push({url:url,i:i});
+
+      var wrap=document.createElement('div');wrap.className='sw';
+      var lbl=document.createElement('div');lbl.className='slbl';
+      var label=i===0?'Hook':i===slidesData.slides.length-1?'CTA':'Tip '+i;
+      lbl.innerHTML='<span>'+label+'</span><button class="sdl" onclick="dlOne('+i+')">Save</button>';
+      var img=document.createElement('img');
+      img.className='simg';img.src=url;img.alt='Slide '+(i+1);
+      wrap.appendChild(lbl);wrap.appendChild(img);
+      row.appendChild(wrap);
+    });
+
+    log('gdbg','→ All slides rendered!');
+
+    // Show section FIRST then update all elements inside it
+    document.getElementById('out').style.display='block';
+
+    var dlallEl=document.getElementById('dlall');
+    var outTitleEl=document.getElementById('outTitle');
+    var capOutEl=document.getElementById('capOut');
+    var capCardEl=document.getElementById('capCard');
+    var stEl=document.getElementById('schedTime');
+    var sdEl=document.getElementById('schedDay');
+
+    if(dlallEl) dlallEl.textContent='⬇ Download All '+slidesData.slides.length+' Slides';
+    if(outTitleEl) outTitleEl.textContent='"'+topic+'" — '+slidesData.slides.length+' slides';
+
+    if(caption && capOutEl){
+      capOutEl.textContent=caption;
+      if(capCardEl) capCardEl.style.display='block';
+    }
+
+    var pt=gv('postTime'),pd=gv('postDays');
+    if(stEl) stEl.textContent=pt==='morning'?'7-9 AM':pt==='evening'?'7-9 PM':'7-9 AM and 7-9 PM';
+    if(sdEl) sdEl.textContent=pd==='tues'?'Tuesday':pd==='wed'?'Wednesday':pd==='thur'?'Thursday':'Every day';
+
+    setStep(4);setSt('Done! Your carousel is ready 🔥',false,'gbar');
+    setTimeout(function(){document.getElementById('out').scrollIntoView({behavior:'smooth',block:'start'});},200);
+    setTimeout(function(){clearLog('gdbg');},3000);
+
+  }catch(e){
+    log('gdbg','→ FAILED: '+e.message);
+    setSt('Error: '+e.message+' — check debug log below',false,'gbar');
+    setStep(1);
+  }
+  document.getElementById('genBtn').disabled=false;
+}
+
+// ─── DOWNLOAD ─────────────────────────────────────────────────────────────────
+
+function dlOne(idx){
+  var item=urls.find(function(u){return u.i===idx;});
+  if(!item)return;
+  var a=document.createElement('a');
+  a.download='slide-'+String(idx+1).padStart(2,'0')+'.png';
+  a.href=item.url;a.click();
+}
+
+function dlAll(){
+  if(!urls.length){alert('Generate a carousel first.');return;}
+  urls.forEach(function(u,i){
+    setTimeout(function(){
+      var a=document.createElement('a');
+      a.download='slide-'+String(u.i+1).padStart(2,'0')+'.png';
+      a.href=u.url;a.click();
+    },i*400);
+  });
+}
+
+function copyC(){
+  var txt=document.getElementById('capOut').textContent;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(txt).then(function(){
+      var b=event.target;b.textContent='Copied!';
+      setTimeout(function(){b.textContent='Copy caption';},2000);
+    });
+  } else {
+    var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    var b=event.target;b.textContent='Copied!';setTimeout(function(){b.textContent='Copy caption';},2000);
+  }
+}
+
+// ─── SLIDE RENDERING ─────────────────────────────────────────────────────────
+
+var TH=[
+  {bg:function(c,s){fl(c,'#07070f');rg(c,s*.15,s*.2,s*.7,'rgba(120,60,255,.55)');rg(c,s*.9,s*.85,s*.5,'rgba(0,200,160,.28)');gr(c,s,'rgba(120,60,255,.055)');st(c,s,70,'rgba(255,255,255,');},L:['#9c6dff','#00d4aa'],T:'#ffffff',A:'#9c6dff',S:'rgba(255,255,255,.52)'},
+  {bg:function(c,s){fl(c,'#030d0d');rg(c,s*.8,s*.1,s*.65,'rgba(0,210,180,.42)');rg(c,s*.1,s*.9,s*.4,'rgba(0,100,200,.22)');gr(c,s,'rgba(0,200,160,.05)');hx(c,s,'rgba(0,200,160,.04)');},L:['#00d4aa','#0096ff'],T:'#e0fff8',A:'#00d4aa',S:'rgba(180,255,240,.48)'},
+  {bg:function(c,s){fl(c,'#0a0508');rg(c,s*.5,s*.9,s*.8,'rgba(220,50,80,.42)');rg(c,s*.1,s*.1,s*.5,'rgba(255,120,20,.18)');gr(c,s,'rgba(220,50,80,.05)');st(c,s,40,'rgba(255,160,100,');},L:['#ff4d6d','#ff9940'],T:'#fff0f3',A:'#ff4d6d',S:'rgba(255,215,220,.48)'},
+  {bg:function(c,s){fl(c,'#050510');rg(c,s*.5,s*.5,s*.6,'rgba(30,60,220,.28)');ci(c,s,'rgba(60,100,255,.12)');gr(c,s,'rgba(60,100,255,.055)');},L:['#4060ff','#00d4aa'],T:'#e8eeff',A:'#5570ff',S:'rgba(200,210,255,.48)'},
+  {bg:function(c,s){fl(c,'#0a0800');rg(c,s*.2,s*.3,s*.7,'rgba(255,180,0,.32)');rg(c,s*.85,s*.75,s*.4,'rgba(255,80,150,.18)');gr(c,s,'rgba(255,160,0,.05)');st(c,s,55,'rgba(255,200,100,');},L:['#ffb800','#ff6040'],T:'#fff8e0',A:'#ffb800',S:'rgba(255,235,170,.48)'},
+  {bg:function(c,s){fl(c,'#020a04');rg(c,s*.7,s*.3,s*.65,'rgba(50,220,80,.28)');gr(c,s,'rgba(50,220,80,.065)');mx(c,s,'rgba(50,220,80,');},L:['#32dc50','#00d4aa'],T:'#e8ffe8',A:'#32dc50',S:'rgba(180,255,180,.48)'},
+  {bg:function(c,s){fl(c,'#06040e');rg(c,s*.5,s*.4,s*.55,'rgba(140,60,255,.38)');rg(c,s*.1,s*.9,s*.4,'rgba(0,210,160,.22)');rg(c,s*.9,s*.1,s*.4,'rgba(255,80,120,.18)');gr(c,s,'rgba(140,60,255,.06)');st(c,s,90,'rgba(255,255,255,');for(var r=80;r<s*.55;r+=75){c.beginPath();c.arc(s/2,s/2,r,0,Math.PI*2);c.strokeStyle='rgba(140,60,255,'+(0.04+r/s*.025)+')';c.lineWidth=1;c.stroke();}},L:['#a060ff','#00d4aa'],T:'#ffffff',A:'#a060ff',S:'rgba(255,255,255,.48)'},
+  {bg:function(c,s){fl(c,'#040810');rg(c,s*.3,s*.2,s*.6,'rgba(0,160,255,.32)');gr(c,s,'rgba(0,160,255,.06)');hx(c,s,'rgba(0,160,255,.04)');},L:['#00a0ff','#00d4aa'],T:'#e0f4ff',A:'#00a0ff',S:'rgba(180,230,255,.48)'},
+  {bg:function(c,s){fl(c,'#0a0510');rg(c,s*.8,s*.2,s*.65,'rgba(220,0,200,.32)');gr(c,s,'rgba(220,0,200,.05)');st(c,s,40,'rgba(255,150,255,');},L:['#e000c8','#7c6dff'],T:'#ffe0ff',A:'#e000c8',S:'rgba(255,200,255,.48)'},
+  {bg:function(c,s){fl(c,'#090600');rg(c,s*.5,s*.1,s*.6,'rgba(255,140,0,.28)');gr(c,s,'rgba(255,140,0,.05)');},L:['#ff8c00','#ffcc00'],T:'#fff5e0',A:'#ff8c00',S:'rgba(255,228,170,.48)'}
+];
+
+function fl(c,col){c.fillStyle=col;c.fillRect(0,0,c.canvas.width,c.canvas.height);}
+function rg(c,cx,cy,r,col){var s=c.canvas.width;var g=c.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,s,s);}
+function gr(c,s,col){c.strokeStyle=col;c.lineWidth=1;for(var x=0;x<s;x+=54){c.beginPath();c.moveTo(x,0);c.lineTo(x,s);c.stroke();}for(var y=0;y<s;y+=54){c.beginPath();c.moveTo(0,y);c.lineTo(s,y);c.stroke();}}
+function st(c,s,n,rgba){for(var i=0;i<n;i++){var x=Math.random()*s,y=Math.random()*s,r=Math.random()*1.8+.3,a=Math.random()*.7+.1;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=rgba+a+')';c.fill();}}
+function hx(c,s,col){var sz=40,h=sz*Math.sqrt(3);c.strokeStyle=col;c.lineWidth=1;for(var row=-1;row<s/h+1;row++){for(var col2=-1;col2<s/(sz*1.5)+1;col2++){var cx=col2*sz*1.5,cy=row*h+(col2%2)*h*.5;c.beginPath();for(var k=0;k<6;k++){var a=Math.PI/180*(60*k-30);k===0?c.moveTo(cx+sz*Math.cos(a),cy+sz*Math.sin(a)):c.lineTo(cx+sz*Math.cos(a),cy+sz*Math.sin(a));}c.closePath();c.stroke();}}}
+function ci(c,s,col){c.strokeStyle=col;c.lineWidth=1.5;var pts=[[.1,.3],[.3,.1],[.5,.4],[.7,.2],[.9,.5],[.6,.7],[.2,.8],[.8,.8]];pts.forEach(function(p,i){if(!i)return;c.beginPath();c.moveTo(pts[i-1][0]*s,pts[i-1][1]*s);c.lineTo(p[0]*s,pts[i-1][1]*s);c.lineTo(p[0]*s,p[1]*s);c.stroke();c.beginPath();c.arc(p[0]*s,p[1]*s,4,0,Math.PI*2);c.fillStyle=col;c.fill();});}
+function mx(c,s,rgba){var cols=Math.floor(s/36);for(var col=0;col<cols;col++){var drops=Math.floor(Math.random()*3)+1;for(var d=0;d<drops;d++){var y=(Math.random()*s)|0,len=(Math.random()*7+2)|0;for(var i=0;i<len;i++){c.font='bold '+(12+Math.random()*7)+'px monospace';c.fillStyle=rgba+(i/len*.14)+')';c.fillText(Math.random()>.5?'1':'0',col*36,y-i*18);}}}}
+
+function wt(c,text,x,y,maxW,lh,maxL){
+  var words=text.split(' '),line='',lines=[];
+  words.forEach(function(w){var t=line+w+' ';if(c.measureText(t).width>maxW&&line){lines.push(line.trim());line=w+' ';}else line=t;});
+  if(line.trim())lines.push(line.trim());
+  if(maxL)lines=lines.slice(0,maxL);
+  lines.forEach(function(l,i){c.fillText(l,x,y+i*lh);});
+  return lines.length;
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();}
+function topLine(c,s,L){var g=c.createLinearGradient(0,0,s,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.2,L[0]);g.addColorStop(.8,L[1]);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,s,5);}
+function dots(c,s,tot,cur,L){var sp=26,sx=s/2-(tot-1)*sp/2,y=s-68;for(var i=0;i<tot;i++){c.beginPath();c.arc(sx+i*sp,y,i===cur?7:4,0,Math.PI*2);if(i===cur){var g=c.createRadialGradient(sx+i*sp,y,0,sx+i*sp,y,8);g.addColorStop(0,L[0]);g.addColorStop(1,L[1]);c.fillStyle=g;}else c.fillStyle='rgba(255,255,255,.14)';c.fill();}}
+
+function renderSlide(canvas,data,idx,total,handle){
+  var s=1080;canvas.width=s;canvas.height=s;
+  var ctx=canvas.getContext('2d');
+  var t=TH[idx%TH.length];
+  t.bg(ctx,s);topLine(ctx,s,t.L);dots(ctx,s,total,idx,t.L);
+
+  // Handle
+  ctx.font='bold 28px Arial';ctx.textAlign='left';ctx.fillStyle=t.S;
+  ctx.fillText(handle,60,s-75);
+
+  if(data.type==='hook'){
+    // Tag
+    ctx.font='bold 24px Arial';ctx.textAlign='left';
+    rr(ctx,60,76,220,54,27);ctx.fillStyle='rgba(255,255,255,.07)';ctx.fill();
+    ctx.strokeStyle=t.A+'55';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle=t.A;ctx.fillText('AI TECH',84,115);
+
+    // Headline
+    var lines=(data.headline||'').split('\n');
+    lines.forEach(function(line,i){
+      ctx.font='bold 94px Arial';
+      if(i===lines.length-1){
+        var g=ctx.createLinearGradient(60,0,700,0);g.addColorStop(0,t.L[0]);g.addColorStop(1,t.L[1]);ctx.fillStyle=g;
+      }else ctx.fillStyle=t.T;
+      ctx.textAlign='left';
+      ctx.fillText(line,60,250+i*115);
+    });
+
+    ctx.font='34px Arial';ctx.fillStyle=t.S;ctx.textAlign='left';
+    ctx.fillText(data.sub||'',60,250+lines.length*115+50);
+
+    ctx.font='bold 27px Arial';ctx.textAlign='right';ctx.fillStyle=t.A+'bb';
+    ctx.fillText('Swipe to see all ->',s-60,s-140);
+
+  }else if(data.type==='tip'){
+    // Ghost number bg
+    ctx.font='bold 240px Arial';ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.03)';
+    ctx.fillText(data.num||'01',s-20,280);
+
+    // Colored number
+    ctx.textAlign='left';
+    var ng=ctx.createLinearGradient(60,80,200,80);ng.addColorStop(0,t.L[0]);ng.addColorStop(1,t.L[1]);
+    ctx.font='bold 54px Arial';ctx.fillStyle=ng;ctx.fillText(data.num||'01',60,148);
+
+    // Divider
+    var dg=ctx.createLinearGradient(60,170,220,170);dg.addColorStop(0,t.A);dg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=dg;ctx.fillRect(60,170,160,3);
+
+    // Title — wrap if needed
+    ctx.font='bold 74px Arial';ctx.fillStyle=t.T;ctx.textAlign='left';
+    var ty=282;
+    var titleLines=wt(ctx,data.title||'',60,ty,s-120,90,2);
+
+    // Body
+    ctx.font='37px Arial';ctx.fillStyle=t.S;
+    wt(ctx,data.body||'',60,ty+titleLines*90+40,s-120,52,5);
+
+    // Swipe hint
+    rr(ctx,60,s-194,s-120,104,14);ctx.fillStyle='rgba(255,255,255,.03)';ctx.fill();
+    ctx.strokeStyle=t.A+'30';ctx.lineWidth=1;ctx.stroke();
+    ctx.font='bold 27px Arial';ctx.fillStyle=t.A+'88';ctx.textAlign='center';
+    ctx.fillText('Swipe for more ->',s/2,s-130);
+
+  }else if(data.type==='cta'){
+    // Glow
+    var cg=ctx.createRadialGradient(s/2,s*.45,0,s/2,s*.45,360);
+    cg.addColorStop(0,'rgba(255,255,255,.07)');cg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=cg;ctx.fillRect(0,0,s,s);
+
+    ctx.font='27px Arial';ctx.fillStyle='rgba(255,255,255,.32)';ctx.textAlign='center';
+    ctx.fillText('Found this useful?',s/2,252);
+
+    ctx.font='bold 86px Arial';
+    (data.headline||'Follow for daily\nAI tips').split('\n').forEach(function(line,i){
+      var g=ctx.createLinearGradient(s/2-320,0,s/2+320,0);g.addColorStop(0,t.L[0]);g.addColorStop(1,t.L[1]);
+      ctx.fillStyle=g;ctx.fillText(line,s/2,372+i*104);
+    });
+
+    ctx.font='bold 48px Arial';ctx.fillStyle=t.T;
+    ctx.fillText(handle,s/2,610);
+
+    ctx.font='31px Arial';ctx.fillStyle=t.S;
+    ctx.fillText(data.sub||'New carousel every day',s/2,676);
+
+    rr(ctx,s/2-220,748,440,84,42);
+    var bg2=ctx.createLinearGradient(s/2-220,0,s/2+220,0);bg2.addColorStop(0,t.L[0]+'55');bg2.addColorStop(1,t.L[1]+'55');
+    ctx.fillStyle=bg2;ctx.fill();ctx.strokeStyle=t.A+'55';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.font='bold 27px Arial';ctx.fillStyle='#fff';
+    ctx.fillText('Follow for more AI content',s/2,802);
+
+    ctx.font='23px Arial';ctx.fillStyle=t.S;
+    ctx.fillText('Share with someone who needs it',s/2,924);
+  }
+}
+</script>
+</body>
+</html>
